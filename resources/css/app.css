@@ -1,0 +1,165 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views';
+
+/*
+ * Pharmacie Afra design tokens, taken from the approved mockup
+ * (design-reference/pharmacie-afra-selected-design.jpg).
+ */
+@theme {
+    --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+    --font-arabic: var(--font-cairo), 'Segoe UI', Tahoma, sans-serif;
+    --font-script: var(--font-caveat), cursive;
+
+    --color-afra-50: #f2f8f0;
+    --color-afra-100: #e4f0df;
+    --color-afra-200: #c8e2bf;
+    --color-afra-300: #9fcb91;
+    --color-afra-400: #6fb05f;
+    --color-afra-500: #46933c;
+    --color-afra-600: #2f7d31;
+    --color-afra-700: #246629;
+    --color-afra-800: #1c5023;
+    --color-afra-900: #133f1d;
+    --color-afra-950: #0b2812;
+
+    --color-leaf: #5aa83c;
+    --color-cream: #f8f6ef;
+    --color-cream-200: #f1ede0;
+    --color-cream-300: #e7e0cb;
+    --color-ink: #1c2a21;
+    --color-ink-soft: #3d4a41;
+
+    --radius-4xl: 2rem;
+    --radius-5xl: 2.5rem;
+
+    --shadow-card: 0 1px 2px rgb(19 63 29 / 0.04), 0 8px 24px -12px rgb(19 63 29 / 0.18);
+    --shadow-card-hover: 0 2px 4px rgb(19 63 29 / 0.06), 0 18px 36px -16px rgb(19 63 29 / 0.28);
+    --shadow-button: 0 6px 16px -6px rgb(36 102 41 / 0.55);
+
+    --animate-fade-up: fade-up 0.6s ease-out both;
+
+    @keyframes fade-up {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir='rtl'] body {
+        font-family: var(--font-arabic);
+    }
+
+    body {
+        @apply bg-cream text-ink antialiased;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-afra-500;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
+
+@utility container-afra {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition duration-200 focus-visible:outline-2 disabled:pointer-events-none disabled:opacity-60;
+}
+
+@utility btn-primary {
+    @apply btn bg-afra-600 px-6 py-3 text-white shadow-button hover:bg-afra-700 active:scale-[0.98];
+}
+
+@utility btn-sm {
+    @apply px-4 py-2 text-sm;
+}
+
+@utility btn-outline {
+    @apply btn border border-afra-600 bg-white/70 px-5 py-2.5 text-afra-700 hover:bg-afra-600 hover:text-white;
+}
+
+@utility btn-light {
+    @apply btn bg-white px-5 py-2.5 text-afra-800 shadow-card hover:bg-afra-50;
+}
+
+@utility card {
+    @apply rounded-3xl bg-white shadow-card;
+}
+
+@utility eyebrow {
+    @apply inline-flex items-center gap-2 text-sm font-semibold text-afra-600;
+}
+
+@utility section-title {
+    @apply text-2xl font-bold tracking-tight text-afra-900 sm:text-3xl;
+}
+
+/*
+ * Page bands: each homepage section has one solid background, light and tinted bands alternate
+ * (see pages/home.blade.php) and a hairline marks the top edge, so every section stands apart.
+ * "flow-root" lets a first child overlap the band above.
+ */
+@utility band {
+    @apply relative flow-root border-t border-afra-900/10 py-14 lg:py-20;
+}
+
+@utility band-light {
+    @apply band bg-white;
+}
+
+@utility band-cream {
+    @apply band bg-cream-200;
+}
+
+@utility band-mint {
+    @apply band bg-afra-100;
+}
+
+/* Last band of the page: light, fading into the cream wave at the top of the footer. */
+@utility band-end {
+    @apply band bg-linear-to-b from-white from-60% to-cream;
+}
+
+@utility field {
+    @apply w-full rounded-full border border-cream-300 bg-white px-5 py-3 text-sm text-ink placeholder:text-ink-soft/60 focus:border-afra-500 focus:ring-2 focus:ring-afra-200 focus:outline-none;
+}
+
+.prose-afra p + p {
+    margin-top: 0.75rem;
+}
+
+/* Icons that point "forward" (arrows, chevrons) must mirror in Arabic. */
+[dir='rtl'] .flip-rtl {
+    transform: scaleX(-1);
+}
