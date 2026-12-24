@@ -32,6 +32,22 @@ class WhatsApp
     }
 
     /**
+     * Number as visitors know it: Moroccan numbers in the national format (06 05 09 34 74).
+     */
+    public static function displayNumber(?string $number): ?string
+    {
+        $digits = static::normalizeNumber($number);
+
+        if ($digits === null) {
+            return null;
+        }
+
+        return preg_match('/^212(\d{9})$/', $digits, $matches) === 1
+            ? implode(' ', str_split('0'.$matches[1], 2))
+            : "+{$digits}";
+    }
+
+    /**
      * Without a configured number the link still works: WhatsApp asks the visitor to pick a contact.
      */
     public static function url(?string $number, string $message): string

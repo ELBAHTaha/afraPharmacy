@@ -12,6 +12,7 @@
     --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
     --font-arabic: var(--font-cairo), 'Segoe UI', Tahoma, sans-serif;
     --font-script: var(--font-caveat), cursive;
+    --font-logo: var(--font-norican), cursive;
 
     --color-afra-50: #f2f8f0;
     --color-afra-100: #e4f0df;
@@ -24,6 +25,14 @@
     --color-afra-800: #1c5023;
     --color-afra-900: #133f1d;
     --color-afra-950: #0b2812;
+
+    --color-gold-50: #fdf9ee;
+    --color-gold-200: #f5e2ab;
+    --color-gold-400: #d3a136;
+    --color-gold-600: #a06c14;
+    --color-gold-700: #855810;
+    --color-gold-800: #6b450b;
+    --color-gold-900: #4d3208;
 
     --color-leaf: #5aa83c;
     --color-cream: #f8f6ef;
@@ -149,6 +158,33 @@
 /* Last band of the page: light, fading into the cream wave at the top of the footer. */
 @utility band-end {
     @apply band bg-linear-to-b from-white from-60% to-cream;
+}
+
+/* Embossed gold lettering of the homepage hero. */
+@utility text-gold {
+    background: linear-gradient(175deg, #a8761c 12%, #d9a93f 34%, #8f5f10 52%, #c08a26 70%, #754a0a 92%);
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.9)) drop-shadow(0 2px 3px rgb(107 69 11 / 0.3));
+
+    @media (forced-colors: active) {
+        background: none;
+        color: CanvasText;
+        filter: none;
+    }
+}
+
+/* The hero photo melts into the gold panel: from above on phones, from the text side on desktop. */
+@utility hero-photo {
+    mask-image: linear-gradient(to bottom, transparent, black 22%);
+
+    @variant lg {
+        mask-image: linear-gradient(to right, transparent, black 20%);
+
+        [dir='rtl'] & {
+            mask-image: linear-gradient(to left, transparent, black 20%);
+        }
+    }
 }
 
 @utility field {

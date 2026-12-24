@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\HealthTip;
+use App\Models\Preparation;
 use App\Models\Product;
 use Illuminate\Http\Response;
 
@@ -29,6 +30,14 @@ class SeoController extends Controller
             ->orderBy('id')
             ->each(function (HealthTip $tip) use ($pages): void {
                 $pages->push(['route' => 'tips.show', 'parameters' => ['healthTip' => $tip->slug], 'lastmod' => $tip->updated_at]);
+            });
+
+        Preparation::query()
+            ->published()
+            ->select(['id', 'slug', 'updated_at'])
+            ->orderBy('id')
+            ->each(function (Preparation $preparation) use ($pages): void {
+                $pages->push(['route' => 'preparations.show', 'parameters' => ['preparation' => $preparation->slug], 'lastmod' => $preparation->updated_at]);
             });
 
         foreach (Category::activeForNavigation() as $category) {

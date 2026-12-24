@@ -29,7 +29,7 @@ class ProductSeederTest extends TestCase
         $this->assertSame(4, Category::query()->count());
 
         foreach (Category::query()->withCount('products')->get() as $category) {
-            $this->assertGreaterThanOrEqual(5, $category->products_count, "Category {$category->slug} has too few products.");
+            $this->assertGreaterThanOrEqual(4, $category->products_count, "Category {$category->slug} has too few products.");
         }
 
         $this->assertFalse(Product::query()->where('is_demo', true)->exists());

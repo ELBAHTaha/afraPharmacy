@@ -48,7 +48,7 @@
                     <span class="absolute start-5 top-5 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">{{ __('site.product.demo_badge') }}</span>
                 @endif
                 @if ($product->imageUrl())
-                    <img src="{{ $product->imageUrl() }}" alt="{{ $name }}" width="800" height="800" class="max-h-full w-auto object-contain" fetchpriority="high">
+                    <img src="{{ $product->imageUrl() }}" alt="{{ $name }}" width="800" height="800" class="max-h-full w-auto object-contain mix-blend-multiply" fetchpriority="high">
                 @else
                     <div class="flex flex-col items-center gap-3 text-afra-300">
                         @svg('ui-'.($product->category?->iconName() ?? 'leaf'), 'size-24')

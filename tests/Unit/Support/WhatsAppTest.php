@@ -42,4 +42,11 @@ class WhatsAppTest extends TestCase
     {
         $this->assertSame('https://wa.me/?text=Bonjour', WhatsApp::url(null, 'Bonjour'));
     }
+
+    public function test_displays_moroccan_numbers_in_the_national_format(): void
+    {
+        $this->assertSame('06 05 09 34 74', WhatsApp::displayNumber('212605093474'));
+        $this->assertSame('+33612345678', WhatsApp::displayNumber('0033612345678'));
+        $this->assertNull(WhatsApp::displayNumber(null));
+    }
 }

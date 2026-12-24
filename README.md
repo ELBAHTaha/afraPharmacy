@@ -25,17 +25,18 @@ Bilingual (French / Arabic, RTL) website for Pharmacie Afra in Nador, with a pro
 
 - **Public site** (`/fr`, `/ar`; `/` redirects to the last language used, French by default; the choice is kept in a cookie for one year):
   - announcement bar, header with a products menu, search, language switch and WhatsApp button, mobile menu
-  - hero section, the 4 categories, featured products, services, prescription section, health tips, FAQ (with FAQPage JSON-LD), about
+  - hero section, the 4 categories, featured products, services, prescription section, preparations, health tips, FAQ (with FAQPage JSON-LD), about
   - hours, garde information, address and map, footer
 - **Catalogue** `/{locale}/produits`: category filter, search in both languages, sort by recency, price or name; 24 products per page.
 - **Product page** `/{locale}/produits/{slug}`: price, WhatsApp enquiry, related products. Administrators can preview unpublished products.
 - **Health tips** `/{locale}/conseils-sante` and `/{locale}/conseils-sante/{slug}`: bilingual articles written as plain text (blank line = paragraph, `- ` = bullet list; no HTML is accepted), a medical disclaimer with the emergency numbers, a prefilled WhatsApp question, Article JSON-LD. Administrators can preview hidden tips (`noindex`).
+- **Preparations** `/{locale}/preparations/{slug}`: one page per preparation made by the pharmacy (optional photo, text, prefilled WhatsApp question). The homepage lists the visible ones.
 - **SEO:** per-language titles and descriptions, canonical and `hreflang` links, Open Graph, JSON-LD (Pharmacy, Product, Article, FAQPage), `/sitemap.xml`, and `/robots.txt`, which blocks crawlers outside production.
 - **Admin:**
   - dashboard: statistics, a « before going live » checklist, products per category
   - products: CRUD in both languages, photo, publish and featured toggles, bulk actions, delete all demo products
   - categories: the 4 core categories are protected from deletion
-  - health tips and FAQ: bilingual CRUD, visibility and homepage-featured toggles, drag-and-drop ordering
+  - preparations, health tips and FAQ: bilingual CRUD, visibility and homepage-featured toggles, drag-and-drop ordering
   - pharmacy settings: WhatsApp, phone, address, hours, garde, map, logo, social links, announcement, homepage photo
 - **Security:**
   - authentication with `is_admin`, which cannot be mass-assigned, plus policies on every resource
@@ -67,7 +68,7 @@ composer audit
 
 ## Catalogue data
 
-`ProductSeeder` (run by `db:seed`) creates the pharmacy's first catalogue: 28 products photographed on its own shelves, in the 4 categories, without prices (« Prix sur demande »). Their photos are cropped from the pharmacy's pictures, kept in `database/seeders/images/products` and copied to the `public` disk. Re-running it never overwrites a product that already exists. Prescription medicines and infant formula are deliberately not listed.
+`ProductSeeder` (run by `db:seed`) creates the pharmacy's catalogue: 28 products, in the 4 categories, without prices (« Prix sur demande »). Their photos were sent by the pharmacy, are kept in `database/seeders/images/products` and copied to the `public` disk. Re-running it never overwrites a product that already exists. Prescription medicines and infant formula are deliberately not listed.
 
 The former demonstration products (`is_demo = true`, « Exemple » badge) are no longer seeded. The admin's « Supprimer les produits de démonstration » button still removes any that remain on an older database.
 

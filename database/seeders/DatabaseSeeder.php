@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             PharmacySettingSeeder::class,
             FaqSeeder::class,
             HealthTipSeeder::class,
+            PreparationSeeder::class,
             ProductSeeder::class,
         ]);
     }

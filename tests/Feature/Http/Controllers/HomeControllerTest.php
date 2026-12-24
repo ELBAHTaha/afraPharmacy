@@ -5,12 +5,87 @@ namespace Tests\Feature\Http\Controllers;
 use App\Models\Faq;
 use App\Models\HealthTip;
 use App\Models\PharmacySetting;
+use App\Models\Preparation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class HomeControllerTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_hero_shows_the_contact_details_as_links_in_each_language(): void
+    {
+        PharmacySetting::row()->update([
+            'phone' => '05 36 35 08 08',
+            'whatsapp_number' => '0605093474',
+            'address_fr' => 'Rue Moulay Rachid, Nador',
+            'address_ar' => 'شارع مولاي رشيد',
+        ]);
+
+        $this->get('/fr')
+            ->assertOk()
+            ->assertSee('images/hero-boutique.webp', false)
+            ->assertSeeInOrder(['id="hero-title"', 'La Famille – La Santé', 'tel:+212536350808', 'wa.me/212605093474', '06 05 09 34 74', 'Rue Moulay Rachid, Nador', 'id="categories-title"'], false);
+
+        $this->get('/ar')
+            ->assertOk()
+            ->assertSeeInOrder(['id="hero-title"', 'صيدلية', 'أفرا', 'شارع مولاي رشيد', 'id="categories-title"'], false);
+    }
+
+    public function test_hero_leaves_out_contact_details_that_are_not_set(): void
+    {
+        PharmacySetting::row()->update(['phone' => null, 'whatsapp_number' => null, 'address_fr' => null, 'address_ar' => null]);
+
+        $this->get('/fr')->assertOk()->assertDontSee('href="tel:', false)->assertDontSee('href=""', false);
+    }
+
+    public function test_hero_photo_set_in_the_admin_replaces_the_default_one(): void
+    {
+        PharmacySetting::row()->update(['hero_image' => 'branding/facade.webp']);
+
+        $this->get('/fr')
+            ->assertOk()
+            ->assertSee('branding/facade.webp', false)
+            ->assertDontSee('images/hero-boutique.webp', false);
+    }
+
+    public function test_shows_the_published_preparations_in_order_with_a_link_to_their_page(): void
+    {
+        $second = Preparation::factory()->create(['title_fr' => 'Préparation eczéma', 'title_ar' => 'مستحضر الأكزيما', 'sort_order' => 20]);
+        $first = Preparation::factory()->create(['title_fr' => 'Préparation mycose', 'title_ar' => 'مستحضر الفطريات', 'sort_order' => 10]);
+        Preparation::factory()->unpublished()->create(['title_fr' => 'Préparation masquée']);
+
+        $this->get('/fr')
+            ->assertOk()
+            ->assertSeeInOrder([
+                'id="preparations"',
+                route('preparations.show', ['locale' => 'fr', 'preparation' => $first]), 'Préparation mycose',
+                route('preparations.show', ['locale' => 'fr', 'preparation' => $second]), 'Préparation eczéma',
+            ], false)
+            ->assertDontSee('Préparation masquée');
+
+        $this->get('/ar')
+            ->assertOk()
+            ->assertSeeInOrder(['id="preparations"', 'مستحضر الفطريات', 'مستحضر الأكزيما'], false);
+    }
+
+    public function test_services_link_to_the_preparations_in_each_language(): void
+    {
+        Preparation::factory()->create();
+
+        $this->get('/fr')->assertOk()->assertSeeInOrder(['id="services"', 'href="#preparations"', 'Voir nos préparations', 'id="preparations"'], false);
+        $this->get('/ar')->assertOk()->assertSeeInOrder(['id="services"', 'href="#preparations"', 'اكتشفوا مستحضراتنا', 'id="preparations"'], false);
+    }
+
+    public function test_hides_the_preparations_section_when_none_is_published(): void
+    {
+        Preparation::factory()->unpublished()->create();
+
+        $this->get('/fr')
+            ->assertOk()
+            ->assertDontSee('id="preparations"', false)
+            ->assertDontSee('href="#preparations"', false);
+    }
 
     public function test_shows_the_titular_pharmacist_in_each_language(): void
     {
@@ -82,13 +157,14 @@ class HomeControllerTest extends TestCase
     {
         HealthTip::factory()->featured()->count(3)->create();
         Faq::factory()->count(2)->create();
+        Preparation::factory()->count(4)->create();
 
         $bands = $this->sectionBands($this->get('/fr')->assertOk()->getContent());
 
-        $this->assertSame(['band-light', 'band-mint', 'band-light', 'band-cream', 'band-light', 'band-mint', 'band-end'], $bands);
+        $this->assertSame(['band-cream', 'band-light', 'band-mint', 'band-light', 'band-cream', 'band-light', 'band-mint', 'band-end'], $bands);
     }
 
-    public function test_sections_still_alternate_without_tips_and_questions(): void
+    public function test_sections_still_alternate_without_the_optional_sections(): void
     {
         $bands = $this->sectionBands($this->get('/fr')->assertOk()->getContent());
 

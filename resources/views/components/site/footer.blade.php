@@ -26,6 +26,7 @@
             <ul class="mt-4 space-y-2 text-afra-100/90">
                 <li><a class="hover:text-white" href="{{ $home }}">{{ __('site.nav.home') }}</a></li>
                 <li><a class="hover:text-white" href="{{ route('products.index') }}">{{ __('site.nav.products') }}</a></li>
+                <li><a class="hover:text-white" href="{{ $home }}#preparations">{{ __('site.nav.preparations') }}</a></li>
                 <li><a class="hover:text-white" href="{{ route('tips.index') }}">{{ __('site.nav.tips') }}</a></li>
                 <li><a class="hover:text-white" href="{{ $home }}#faq">{{ __('site.nav.faq') }}</a></li>
                 <li><a class="hover:text-white" href="{{ $home }}#a-propos">{{ __('site.nav.about') }}</a></li>

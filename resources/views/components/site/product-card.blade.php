@@ -15,7 +15,7 @@
     <a href="{{ $url }}" class="relative block aspect-square overflow-hidden rounded-2xl bg-gradient-to-b from-cream to-white" tabindex="-1" aria-hidden="true">
         @if ($product->imageUrl())
             <img src="{{ $product->imageUrl() }}" alt="" loading="lazy" decoding="async" width="400" height="400"
-                 class="size-full object-contain p-3 transition duration-500 group-hover:scale-105">
+                 class="size-full object-contain p-3 mix-blend-multiply transition duration-500 group-hover:scale-105">
         @else
             <span class="flex size-full flex-col items-center justify-center gap-2 text-afra-300">
                 @svg('ui-'.($product->category?->iconName() ?? 'leaf'), 'size-12')

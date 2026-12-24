@@ -2,6 +2,7 @@
     $generalMessage = __('site.whatsapp.general_message', ['pharmacy' => $settings->pharmacy_name]);
     $prescriptionMessage = __('site.whatsapp.prescription_message', ['pharmacy' => $settings->pharmacy_name]);
     $customHeroImage = $settings->heroImageUrl();
+    $heroName = str(__('site.hero.name', ['pharmacy' => $settings->pharmacy_name]));
     $faqSchema = $faqs->isEmpty() ? null : [
         '@context' => 'https://schema.org',
         '@type' => 'FAQPage',
@@ -20,6 +21,7 @@
         'info' => true,
         'prescription' => true,
         'services' => true,
+        'preparations' => $preparations->isNotEmpty(),
         'tips' => $healthTips->isNotEmpty(),
         'faq' => $faqs->isNotEmpty(),
         'about' => true,
@@ -37,65 +39,78 @@
 
 <x-layouts.site :json-ld="array_filter([$faqSchema])">
     {{-- ============ HERO ============ --}}
-    <section class="relative isolate overflow-hidden bg-cream" aria-labelledby="hero-title">
-        <div class="absolute inset-0 -z-10">
-            <img src="{{ asset('images/hero-shelves.webp') }}" alt="" width="1600" height="563"
-                 class="size-full object-cover object-right rtl:-scale-x-100">
-            <div class="absolute inset-0 bg-linear-to-r from-cream from-30% via-cream/80 via-55% to-cream/10 rtl:bg-linear-to-l"></div>
-            <div class="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-cream to-transparent"></div>
-        </div>
-        <x-site.leaves class="pointer-events-none absolute -start-14 top-10 -z-10 hidden h-72 w-72 text-afra-200/80 md:block" />
+    {{-- Gold panel (name, pharmacist, contact details) fading into a photo of the pharmacy. --}}
+    <section class="relative isolate overflow-hidden bg-gold-50 lg:flex lg:min-h-[38rem] lg:items-center" aria-labelledby="hero-title">
+        <div class="absolute inset-0 -z-20 bg-[radial-gradient(60rem_30rem_at_0%_100%,var(--color-gold-200),transparent_70%),radial-gradient(40rem_24rem_at_30%_0%,white,transparent_75%)] rtl:-scale-x-100"></div>
+        <x-site.leaves class="pointer-events-none absolute -start-16 bottom-2 -z-10 size-56 text-gold-400/35 rtl:-scale-x-100 lg:size-72" />
 
-        <div class="container-afra grid items-center gap-8 pt-12 pb-24 md:pt-16 lg:min-h-[34rem] lg:grid-cols-[1.05fr_1fr] lg:pb-28">
-            <div class="animate-fade-up">
-                <p class="eyebrow">
-                    <x-ui-map-pin class="size-4" />
-                    {{ __('site.hero.eyebrow') }}
-                </p>
-                <h1 id="hero-title" class="mt-4 text-[2.9rem] leading-[1.02] font-extrabold tracking-tight text-afra-900 sm:text-6xl lg:text-[4.4rem]">
-                    <span class="block">{{ __('site.hero.title_start') }}</span>
-                    <span class="block">
-                        @if (filled(__('site.hero.title_middle')))
-                            {{ __('site.hero.title_middle') }}
-                        @endif
-                        <span class="relative inline-block">
-                            {{ __('site.hero.title_highlight') }}
-                            <svg class="absolute -bottom-3 start-0 h-4 w-full text-afra-600" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true">
-                                <path d="M4 12C80 3 190 1 296 8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
-                            </svg>
-                        </span>
-                    </span>
-                </h1>
-                <p class="mt-7 max-w-md text-lg leading-relaxed text-ink-soft">{{ __('site.hero.text') }}</p>
-
-                <div class="mt-8 flex flex-wrap items-center gap-3">
-                    <x-site.whatsapp-link :message="$generalMessage" class="btn-primary group !px-6 !py-3.5 text-base">
-                        <x-brand-whatsapp class="size-6" />
-                        {{ __('site.hero.cta') }}
-                        <x-ui-arrow-right class="size-4 transition group-hover:translate-x-0.5 flip-rtl" />
-                    </x-site.whatsapp-link>
-                    <a href="{{ route('products.index') }}" class="btn-outline">{{ __('site.hero.secondary_cta') }}</a>
-                </div>
-
-                <p class="mt-6 flex items-center gap-2 text-sm text-ink-soft">
-                    <x-ui-heart-handshake class="size-5 text-afra-600" />
-                    {{ __('site.hero.trust') }}
-                </p>
-            </div>
-
-            <div class="relative mx-auto w-full max-w-md lg:max-w-none">
-                @if ($customHeroImage)
-                    <img src="{{ $customHeroImage }}" alt="{{ __('site.hero.photo_alt', ['pharmacy' => $settings->pharmacy_name]) }}" width="720" height="560" fetchpriority="high"
-                         class="aspect-[4/3] w-full rounded-5xl object-cover shadow-card-hover ring-8 ring-white/70">
-                @else
-                    <img src="{{ asset('images/pharmacie-afra-comptoir.webp') }}"
-                         srcset="{{ asset('images/pharmacie-afra-comptoir-560.webp') }} 560w, {{ asset('images/pharmacie-afra-comptoir.webp') }} 960w"
-                         sizes="(min-width: 1024px) 36rem, (min-width: 640px) 28rem, 100vw"
-                         alt="{{ __('site.hero.photo_alt', ['pharmacy' => $settings->pharmacy_name]) }}" width="960" height="850" fetchpriority="high"
-                         class="w-full rounded-5xl object-cover shadow-card-hover ring-8 ring-white/70">
+        <div class="px-4 pt-9 pb-7 text-center sm:px-6 lg:w-[44%] lg:ps-8 lg:pe-2 lg:pt-10 lg:pb-24">
+            <h1 id="hero-title" class="leading-none font-bold">
+                <span class="text-gold block px-2 ltr:pt-1 ltr:pb-2 ltr:font-logo ltr:text-[4.75rem] ltr:font-normal rtl:pt-3 rtl:text-6xl rtl:leading-[1.3] ltr:sm:text-[5.5rem] ltr:lg:text-[5rem] ltr:xl:text-[6.75rem] rtl:xl:text-7xl">{{ $heroName->before(' ') }}</span>
+                @if ($heroName->contains(' '))
+                    <span class="text-gold block font-extrabold uppercase ltr:-mt-2 ltr:text-7xl ltr:tracking-[0.06em] rtl:-mt-2 rtl:pt-3 rtl:pb-2 rtl:text-7xl rtl:leading-[1.3] ltr:sm:text-8xl ltr:xl:text-[7rem] rtl:xl:text-8xl">{{ $heroName->after(' ') }}</span>
                 @endif
+                <span class="sr-only">, {{ __('site.hero.locality') }}</span>
+            </h1>
+
+            <p class="mx-auto mt-3 flex max-w-md items-center gap-3 text-lg lg:max-w-xs xl:max-w-md font-medium text-gold-700 ltr:tracking-[0.14em] sm:text-xl">
+                <span class="h-px flex-1 bg-linear-to-r from-transparent to-gold-400 rtl:bg-linear-to-l" aria-hidden="true"></span>
+                {{ __('site.hero.tagline') }}
+                <span class="h-px flex-1 bg-linear-to-l from-transparent to-gold-400 rtl:bg-linear-to-r" aria-hidden="true"></span>
+            </p>
+
+            @if ($settings->pharmacistName())
+                <p class="mt-4 text-2xl font-semibold text-gold-800 sm:text-[1.7rem]">{{ __('site.about.pharmacist', ['name' => $settings->pharmacistName()]) }}</p>
+            @endif
+
+            <ul class="mx-auto mt-3 flex max-w-md flex-wrap justify-center gap-x-6 gap-y-1 font-medium text-gold-900 sm:text-lg">
+                @if ($settings->phoneUrl())
+                    <li>
+                        <a href="{{ $settings->phoneUrl() }}" class="inline-flex items-center gap-2.5 py-1 hover:text-afra-700">
+                            <x-ui-phone class="size-5 shrink-0 text-gold-600" />
+                            <span class="sr-only">{{ __('site.hero.phone') }}</span>
+                            <span dir="ltr">{{ $settings->phone }}</span>
+                        </a>
+                    </li>
+                @endif
+                @if ($settings->hasWhatsApp())
+                    <li>
+                        <x-site.whatsapp-link :message="$generalMessage" class="inline-flex items-center gap-2.5 py-1 hover:text-afra-700">
+                            <x-brand-whatsapp class="size-5 shrink-0 text-gold-600" />
+                            <span class="sr-only">WhatsApp</span>
+                            <span dir="ltr">{{ \App\Support\WhatsApp::displayNumber($settings->whatsapp_number) }}</span>
+                        </x-site.whatsapp-link>
+                    </li>
+                @endif
+                @if ($settings->address())
+                    <li>
+                        <a href="{{ $settings->directionsUrl() ?? '#contact' }}" target="_blank" rel="noopener noreferrer" class="block py-1 text-balance hover:text-afra-700">
+                            <x-ui-map-pin class="me-1 inline size-5 align-[-0.2em] text-gold-600" />
+                            {{ $settings->address() }}
+                            <span class="sr-only">{{ __('site.whatsapp.opens_in_new_tab') }}</span>
+                        </a>
+                    </li>
+                @endif
+            </ul>
+
+            <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <x-site.whatsapp-link :message="$generalMessage" class="btn-primary group">
+                    <x-brand-whatsapp class="size-5" />
+                    {{ __('site.hero.cta') }}
+                </x-site.whatsapp-link>
+                <a href="{{ route('products.index') }}" class="btn-outline">{{ __('site.hero.secondary_cta') }}</a>
             </div>
         </div>
+
+        <picture>
+            @unless ($customHeroImage)
+                {{-- Wide screens: cropped above the counter lettering, which the category cards would cut in half. --}}
+                <source media="(min-width: 1280px)" srcset="{{ asset('images/hero-boutique-wide.webp') }}" width="956" height="665">
+            @endunless
+            <img src="{{ $customHeroImage ?? asset('images/hero-boutique.webp') }}"
+                 alt="{{ __('site.hero.photo_alt', ['pharmacy' => $settings->pharmacy_name]) }}" width="956" height="903" fetchpriority="high"
+                 class="hero-photo h-72 w-full object-cover object-top sm:h-96 lg:absolute lg:inset-y-0 lg:end-0 lg:-z-10 lg:h-full lg:w-[60%] xl:object-[25%_0%]">
+        </picture>
     </section>
 
     <div class="{{ $bands['featured'] }} !border-t-0 !pt-0">
@@ -226,21 +241,56 @@
                 <h2 id="services-title" class="section-title mt-2">{{ __('site.services.title') }}</h2>
             </div>
             @php
-                $serviceIcons = ['advice' => 'headset', 'proximity' => 'store', 'prescription' => 'file-text', 'wellness' => 'heart-pulse'];
+                $serviceIcons = ['advice' => 'headset', 'proximity' => 'store', 'prescription' => 'file-text', 'preparations' => 'leaf', 'wellness' => 'heart-pulse'];
+                $services = \Illuminate\Support\Arr::except(__('site.services.items'), $preparations->isEmpty() ? ['preparations'] : []);
             @endphp
-            <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach (__('site.services.items') as $key => $service)
-                    <article class="card p-6 transition hover:-translate-y-1 hover:shadow-card-hover">
+            <div @class(['mt-8 grid gap-5 sm:grid-cols-2', 'lg:grid-cols-3 xl:grid-cols-5' => count($services) === 5, 'lg:grid-cols-4' => count($services) !== 5])>
+                @foreach ($services as $key => $service)
+                    <article class="card group relative flex flex-col p-6 transition hover:-translate-y-1 hover:shadow-card-hover sm:max-lg:last:odd:col-span-2">
                         <span class="flex size-14 items-center justify-center rounded-2xl bg-afra-100 text-afra-700">
                             @svg('ui-'.$serviceIcons[$key], 'size-7')
                         </span>
-                        <h3 class="mt-5 text-lg font-semibold text-afra-900">{{ $service['title'] }}</h3>
+                        <h3 class="mt-5 text-lg font-semibold text-afra-900">
+                            @isset($service['link'])
+                                <a href="#{{ $key }}" class="after:absolute after:inset-0 after:rounded-3xl">{{ $service['title'] }}</a>
+                            @else
+                                {{ $service['title'] }}
+                            @endisset
+                        </h3>
                         <p class="mt-2 text-sm leading-relaxed text-ink-soft">{{ $service['text'] }}</p>
+                        @isset($service['link'])
+                            <p class="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-afra-700" aria-hidden="true">
+                                {{ $service['link'] }}
+                                <x-ui-arrow-right class="size-4 shrink-0 transition group-hover:translate-x-0.5 flip-rtl" />
+                            </p>
+                        @endisset
                     </article>
                 @endforeach
             </div>
         </div>
     </section>
+
+    {{-- ============ PREPARATIONS ============ --}}
+    @if ($preparations->isNotEmpty())
+        <section id="preparations" aria-labelledby="preparations-title" class="{{ $bands['preparations'] }} scroll-mt-20">
+            <div class="container-afra">
+                <div class="max-w-2xl">
+                    <p class="eyebrow"><x-ui-leaf class="size-4" /> {{ __('site.preparations.eyebrow') }}</p>
+                    <h2 id="preparations-title" class="section-title mt-2">{{ __('site.preparations.title') }}</h2>
+                    <p class="mt-3 text-ink-soft">{{ __('site.preparations.intro') }}</p>
+                </div>
+                <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    @foreach ($preparations as $preparation)
+                        <x-site.preparation-card :preparation="$preparation" />
+                    @endforeach
+                </div>
+                <p class="mt-6 flex items-start gap-2 text-sm text-ink-soft">
+                    <x-ui-info class="mt-0.5 size-4 shrink-0" />
+                    {{ __('site.preparations.disclaimer') }}
+                </p>
+            </div>
+        </section>
+    @endif
 
     {{-- ============ HEALTH TIPS ============ --}}
     @if ($healthTips->isNotEmpty())

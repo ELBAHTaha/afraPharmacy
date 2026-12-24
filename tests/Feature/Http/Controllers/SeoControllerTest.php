@@ -3,6 +3,7 @@
 namespace Tests\Feature\Http\Controllers;
 
 use App\Models\HealthTip;
+use App\Models\Preparation;
 use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -52,6 +53,18 @@ class SeoControllerTest extends TestCase
             ->assertSee(route('tips.index', ['locale' => 'ar']), false)
             ->assertSee(route('tips.show', ['locale' => 'fr', 'healthTip' => $published]), false)
             ->assertSee(route('tips.show', ['locale' => 'ar', 'healthTip' => $published]), false)
+            ->assertDontSee($hidden->slug);
+    }
+
+    public function test_sitemap_lists_published_preparations(): void
+    {
+        $published = Preparation::factory()->create();
+        $hidden = Preparation::factory()->unpublished()->create();
+
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertSee(route('preparations.show', ['locale' => 'fr', 'preparation' => $published]), false)
+            ->assertSee(route('preparations.show', ['locale' => 'ar', 'preparation' => $published]), false)
             ->assertDontSee($hidden->slug);
     }
 }

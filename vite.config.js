@@ -20,6 +20,11 @@ export default defineConfig({
                     subsets: ['arabic', 'latin'],
                     preload: [{ weight: 400 }, { weight: 700 }],
                 }),
+                bunny('Norican', {
+                    weights: [400],
+                    subsets: ['latin'],
+                    preload: [{ weight: 400 }],
+                }),
                 bunny('Caveat', {
                     weights: [600],
                     subsets: ['latin'],

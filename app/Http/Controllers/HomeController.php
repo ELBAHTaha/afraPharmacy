@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Faq;
 use App\Models\HealthTip;
+use App\Models\Preparation;
 use App\Models\Product;
 use Illuminate\Contracts\View\View;
 
@@ -46,6 +47,7 @@ class HomeController extends Controller
         return view('pages.home', [
             'featuredProducts' => $featured,
             'categories' => Category::activeForNavigation(),
+            'preparations' => Preparation::query()->published()->ordered()->get(),
             'healthTips' => HealthTip::query()
                 ->published()
                 ->orderByDesc('is_featured')

@@ -71,7 +71,7 @@
     <link rel="icon" href="{{ asset('images/favicon.png') }}" type="image/png" sizes="96x96">
     <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
 
-    {{ \Illuminate\Support\Facades\Vite::fonts($isRtl ? ['cairo'] : ['outfit', 'caveat']) }}
+    {{ \Illuminate\Support\Facades\Vite::fonts($isRtl ? ['cairo'] : ['outfit', 'caveat', 'norican']) }}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @foreach (array_filter([$pharmacySchema, ...$jsonLd]) as $schema)

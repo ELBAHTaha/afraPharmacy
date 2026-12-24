@@ -25,6 +25,7 @@ return [
         'about' => 'À propos',
         'services' => 'Services',
         'tips' => 'Conseils santé',
+        'preparations' => 'Préparations',
         'faq' => 'Questions fréquentes',
         'contact' => 'Contact',
         'search_label' => 'Rechercher un produit',
@@ -44,14 +45,12 @@ return [
     ],
 
     'hero' => [
-        'eyebrow' => 'Votre pharmacie de proximité à Nador',
-        'title_start' => 'Votre santé,',
-        'title_middle' => 'notre',
-        'title_highlight' => 'priorité.',
-        'text' => 'Retrouvez vos produits de santé et de bien-être auprès de votre pharmacie de proximité à Nador.',
+        'name' => ':pharmacy',
+        'locality' => 'votre pharmacie de proximité à Nador',
+        'tagline' => 'La Famille – La Santé',
+        'phone' => 'Téléphone',
         'cta' => 'Nous contacter sur WhatsApp',
         'secondary_cta' => 'Découvrir nos produits',
-        'trust' => 'Une équipe à votre écoute pour vous conseiller.',
         'photo_alt' => 'L’intérieur de la :pharmacy à Nador : le comptoir et les rayons de produits',
     ],
 
@@ -144,11 +143,29 @@ return [
                 'title' => 'Ordonnance par WhatsApp',
                 'text' => 'Envoyez la photo de votre ordonnance : un pharmacien l’examine avant votre passage.',
             ],
+            'preparations' => [
+                'title' => 'Préparations',
+                'text' => 'Des préparations pour la peau et les cheveux, avec les conseils d’un pharmacien.',
+                'link' => 'Voir nos préparations',
+            ],
             'wellness' => [
                 'title' => 'Santé et bien-être',
                 'text' => 'Des informations générales pour prendre soin de vous au quotidien. Elles ne remplacent pas l’avis d’un médecin.',
             ],
         ],
+    ],
+
+    'preparations' => [
+        'eyebrow' => 'Nos préparations',
+        'title' => 'Des préparations pour la peau et les cheveux',
+        'intro' => 'Parlez-en à notre équipe : un pharmacien vous écoute et vous oriente vers la préparation adaptée.',
+        'read' => 'En savoir plus',
+        'ask_title' => 'Cette préparation vous intéresse ?',
+        'ask_text' => 'Décrivez-nous votre besoin : un pharmacien vous répond sur WhatsApp.',
+        'cta' => 'Se renseigner',
+        'others' => 'Nos autres préparations',
+        'preview_notice' => 'Aperçu administrateur : cette préparation est masquée et n’est pas visible par le public.',
+        'disclaimer' => 'Demandez l’avis du pharmacien avant toute utilisation. Si les symptômes persistent, consultez un médecin.',
     ],
 
     'trust' => [
@@ -207,6 +224,7 @@ return [
         'product_message' => "Bonjour, je souhaite avoir des informations sur ce produit :\nNom : :name\nPrix affiché : :price\n\nEst-il disponible à la :pharmacy ?\n:url",
         'product_message_without_price' => "Bonjour, je souhaite connaître le prix et la disponibilité de ce produit :\nNom : :name\n\nEst-il disponible à la :pharmacy ?\n:url",
         'prescription_message' => "Bonjour :pharmacy, je souhaite vous envoyer la photo de mon ordonnance pour qu’un pharmacien l’examine.\n(Je joins la photo à ce message.)",
+        'preparation_message' => 'Bonjour :pharmacy, je souhaite avoir des informations sur : :preparation.',
         'search_message' => 'Bonjour :pharmacy, je cherche le produit suivant : :q. Est-il disponible ?',
         'opens_in_new_tab' => '(ouvre WhatsApp)',
     ],
