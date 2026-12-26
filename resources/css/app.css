@@ -137,7 +137,7 @@
 /*
  * Page bands: each homepage section has one solid background, light and tinted bands alternate
  * (see pages/home.blade.php) and a hairline marks the top edge, so every section stands apart.
- * "flow-root" lets a first child overlap the band above.
+ * "flow-root" keeps the margin of a first child inside its band.
  */
 @utility band {
     @apply relative flow-root border-t border-afra-900/10 py-14 lg:py-20;
@@ -160,6 +160,24 @@
     @apply band bg-linear-to-b from-white from-60% to-cream;
 }
 
+/* Section background pictures melt into the band they sit on. */
+@utility fond-fade-top {
+    mask-image: linear-gradient(to bottom, transparent, black 30%);
+}
+
+@utility fond-fade-both {
+    mask-image: linear-gradient(to bottom, transparent, black 30%, black 82%, transparent);
+}
+
+@utility fond-fade-start {
+    mask-image: linear-gradient(to right, transparent, black 30%);
+}
+
+@utility fond-preparations {
+    mask-image: linear-gradient(to right, transparent, black 30%), linear-gradient(to bottom, transparent, black 6%, black 65%, transparent);
+    mask-composite: intersect;
+}
+
 /* Embossed gold lettering of the homepage hero. */
 @utility text-gold {
     background: linear-gradient(175deg, #a8761c 12%, #d9a93f 34%, #8f5f10 52%, #c08a26 70%, #754a0a 92%);
@@ -174,15 +192,14 @@
     }
 }
 
-/* The hero photo melts into the gold panel: from above on phones, from the text side on desktop. */
+/* On desktop the hero photo melts into the gold panel on the text side. The fade stops before the
+ * lettering on the shop walls. */
 @utility hero-photo {
-    mask-image: linear-gradient(to bottom, transparent, black 22%);
-
     @variant lg {
-        mask-image: linear-gradient(to right, transparent, black 20%);
+        mask-image: linear-gradient(to right, transparent, black 6%);
 
         [dir='rtl'] & {
-            mask-image: linear-gradient(to left, transparent, black 20%);
+            mask-image: linear-gradient(to left, transparent, black 8%);
         }
     }
 }

@@ -153,6 +153,32 @@ class HomeControllerTest extends TestCase
             ->assertSee('q=35.1520248%2C-2.98004', false);
     }
 
+    public function test_address_and_map_come_before_the_products_in_each_language(): void
+    {
+        PharmacySetting::row()->update([
+            'address_fr' => 'Rue Moulay Rachid, Nador',
+            'address_ar' => 'شارع مولاي رشيد',
+        ]);
+
+        foreach (['fr' => 'Rue Moulay Rachid, Nador', 'ar' => 'شارع مولاي رشيد'] as $locale => $address) {
+            $response = $this->get("/{$locale}")
+                ->assertOk()
+                ->assertSeeInOrder(['id="categories-title"', 'id="location-title"', $address, '<iframe src="https://maps.google.com/maps', 'id="featured-title"'], false);
+
+            $this->assertSame(1, substr_count($response->getContent(), '<iframe'));
+        }
+    }
+
+    public function test_shows_the_map_placeholder_until_the_address_is_set(): void
+    {
+        PharmacySetting::row()->update(['address_fr' => null, 'address_ar' => null, 'google_maps_url' => null]);
+
+        $this->get('/fr')
+            ->assertOk()
+            ->assertSeeInOrder(['id="location-title"', __('site.info.map_pending', locale: 'fr'), 'id="featured-title"'], false)
+            ->assertDontSee('<iframe', false);
+    }
+
     public function test_sections_alternate_light_and_tinted_backgrounds(): void
     {
         HealthTip::factory()->featured()->count(3)->create();

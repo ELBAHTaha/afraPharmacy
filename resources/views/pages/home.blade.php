@@ -2,6 +2,7 @@
     $generalMessage = __('site.whatsapp.general_message', ['pharmacy' => $settings->pharmacy_name]);
     $prescriptionMessage = __('site.whatsapp.prescription_message', ['pharmacy' => $settings->pharmacy_name]);
     $customHeroImage = $settings->heroImageUrl();
+    $mapEmbedUrl = $settings->mapEmbedUrl($locale);
     $heroName = str(__('site.hero.name', ['pharmacy' => $settings->pharmacy_name]));
     $faqSchema = $faqs->isEmpty() ? null : [
         '@context' => 'https://schema.org',
@@ -17,8 +18,8 @@
     // footer, and light and tinted (mint / cream) bands alternate above it, whichever optional
     // sections (health tips, FAQ) are shown.
     $sections = array_keys(array_filter([
+        'location' => true,
         'featured' => true,
-        'info' => true,
         'prescription' => true,
         'services' => true,
         'preparations' => $preparations->isNotEmpty(),
@@ -40,11 +41,11 @@
 <x-layouts.site :json-ld="array_filter([$faqSchema])">
     {{-- ============ HERO ============ --}}
     {{-- Gold panel (name, pharmacist, contact details) fading into a photo of the pharmacy. --}}
-    <section class="relative isolate overflow-hidden bg-gold-50 lg:flex lg:min-h-[38rem] lg:items-center" aria-labelledby="hero-title">
+    <section class="relative isolate overflow-hidden bg-gold-50 lg:flex lg:items-center" aria-labelledby="hero-title">
         <div class="absolute inset-0 -z-20 bg-[radial-gradient(60rem_30rem_at_0%_100%,var(--color-gold-200),transparent_70%),radial-gradient(40rem_24rem_at_30%_0%,white,transparent_75%)] rtl:-scale-x-100"></div>
         <x-site.leaves class="pointer-events-none absolute -start-16 bottom-2 -z-10 size-56 text-gold-400/35 rtl:-scale-x-100 lg:size-72" />
 
-        <div class="px-4 pt-9 pb-7 text-center sm:px-6 lg:w-[44%] lg:ps-8 lg:pe-2 lg:pt-10 lg:pb-24">
+        <div class="px-4 pt-9 pb-7 text-center sm:px-6 lg:min-w-0 lg:flex-1 lg:ps-8 lg:pe-4 lg:py-8">
             <h1 id="hero-title" class="leading-none font-bold">
                 <span class="text-gold block px-2 ltr:pt-1 ltr:pb-2 ltr:font-logo ltr:text-[4.75rem] ltr:font-normal rtl:pt-3 rtl:text-6xl rtl:leading-[1.3] ltr:sm:text-[5.5rem] ltr:lg:text-[5rem] ltr:xl:text-[6.75rem] rtl:xl:text-7xl">{{ $heroName->before(' ') }}</span>
                 @if ($heroName->contains(' '))
@@ -102,20 +103,25 @@
             </div>
         </div>
 
-        <picture>
+        {{-- Half of the hero on desktop. The shop photo is never cropped top or bottom: it takes the full height, and its
+             stretched, blurred edge fills what remains of the half. On phones the frame has the proportions of the shop front. --}}
+        <div class="hero-photo relative isolate mx-auto aspect-[840/903] w-full overflow-hidden sm:mb-8 sm:max-w-xl sm:rounded-4xl lg:mx-0 lg:mb-0 lg:aspect-auto lg:min-h-[clamp(36rem,min(50vw,100svh-7.75rem),50rem)] lg:w-1/2 lg:max-w-5xl lg:shrink-0 lg:self-stretch lg:rounded-none">
             @unless ($customHeroImage)
-                {{-- Wide screens: cropped above the counter lettering, which the category cards would cut in half. --}}
-                <source media="(min-width: 1280px)" srcset="{{ asset('images/hero-boutique-wide.webp') }}" width="956" height="665">
+                <img src="{{ asset('images/hero-boutique.webp') }}" alt="" width="956" height="903" aria-hidden="true"
+                     class="absolute inset-0 -z-10 hidden size-full origin-left scale-x-[6] object-fill blur-[3px] lg:block rtl:origin-right">
             @endunless
             <img src="{{ $customHeroImage ?? asset('images/hero-boutique.webp') }}"
                  alt="{{ __('site.hero.photo_alt', ['pharmacy' => $settings->pharmacy_name]) }}" width="956" height="903" fetchpriority="high"
-                 class="hero-photo h-72 w-full object-cover object-top sm:h-96 lg:absolute lg:inset-y-0 lg:end-0 lg:-z-10 lg:h-full lg:w-[60%] xl:object-[25%_0%]">
-        </picture>
+                 @class([
+                     'absolute inset-y-0 end-0 size-full object-cover',
+                     'hero-photo object-left lg:aspect-[956/903] lg:w-auto lg:max-w-full' => ! $customHeroImage,
+                 ])>
+        </div>
     </section>
 
-    <div class="{{ $bands['featured'] }} !border-t-0 !pt-0">
+    <div class="{{ $bands['location'] }} !border-t-0 !pt-0">
         {{-- ============ CATEGORIES ============ --}}
-        <section aria-labelledby="categories-title" class="relative z-10 -mt-14">
+        <section aria-labelledby="categories-title" class="mt-6 sm:mt-8">
             <div class="container-afra">
                 <h2 id="categories-title" class="sr-only">{{ __('site.categories.title') }}</h2>
                 <div class="card grid grid-cols-2 gap-1 p-2 sm:p-3 lg:grid-cols-4 lg:divide-x lg:divide-cream-300/70">
@@ -126,8 +132,70 @@
             </div>
         </section>
 
-        {{-- ============ FEATURED PRODUCTS + TEAM CARD ============ --}}
-        <section aria-labelledby="featured-title" class="container-afra mt-14 grid gap-6 xl:grid-cols-[1fr_19rem]">
+        {{-- ============ ADDRESS, HOURS & MAP ============ --}}
+        <section id="adresse" aria-labelledby="location-title" class="container-afra mt-8 scroll-mt-28 sm:mt-10">
+            <div class="grid overflow-hidden rounded-4xl bg-white shadow-card lg:grid-cols-[1fr_1.4fr]">
+                <div class="flex flex-col gap-6 p-6 sm:p-9">
+                    <div class="flex items-start gap-4">
+                        <span class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-afra-100 text-afra-700">
+                            <x-ui-map-pin class="size-6" />
+                        </span>
+                        <div class="min-w-0">
+                            <h2 id="location-title" class="section-title">{{ __('site.info.address') }}</h2>
+                            <p class="mt-2 text-lg leading-relaxed font-medium text-ink sm:text-xl">{{ $settings->address() ?? __('site.info.pending') }}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4">
+                        <span class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-afra-100 text-afra-700">
+                            <x-ui-clock class="size-6" />
+                        </span>
+                        <div class="min-w-0">
+                            <h3 class="font-semibold text-afra-900">{{ __('site.info.hours') }}</h3>
+                            <p class="mt-1 whitespace-pre-line text-ink-soft">{{ $settings->openingHours() ?? __('site.info.pending') }}</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto flex flex-wrap gap-3">
+                        @if ($settings->directionsUrl())
+                            <a href="{{ $settings->directionsUrl() }}" target="_blank" rel="noopener noreferrer" class="btn-primary">
+                                <x-ui-navigation class="size-5" /> {{ __('site.info.directions') }}
+                                <span class="sr-only">{{ __('site.whatsapp.opens_in_new_tab') }}</span>
+                            </a>
+                        @endif
+                        @if ($settings->phoneUrl())
+                            <a href="{{ $settings->phoneUrl() }}" class="btn-outline">
+                                <x-ui-phone class="size-5" /> <span dir="ltr">{{ $settings->phone }}</span>
+                            </a>
+                        @endif
+                    </div>
+                </div>
+
+                {{-- The interactive map only appears once the pharmacist has set the address; until then a placeholder is shown. --}}
+                @if ($mapEmbedUrl)
+                    <iframe src="{{ $mapEmbedUrl }}" title="{{ __('site.info.map_title') }}"
+                            class="h-80 w-full bg-afra-50 lg:h-full lg:min-h-96" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                @else
+                    <x-site.map-preview />
+                @endif
+            </div>
+
+            <ul class="mt-6 flex flex-wrap justify-center gap-x-10 gap-y-3 text-sm font-medium text-ink">
+                <li class="flex items-center gap-2.5">
+                    <x-ui-shield-check class="size-6 shrink-0 text-afra-700" />
+                    {{ __('site.trust.selection') }}
+                </li>
+                <li class="flex items-center gap-2.5">
+                    <x-ui-headset class="size-6 shrink-0 text-afra-700" />
+                    {{ __('site.trust.advice') }}
+                </li>
+            </ul>
+        </section>
+    </div>
+
+    {{-- ============ FEATURED PRODUCTS + TEAM CARD ============ --}}
+    <section aria-labelledby="featured-title" class="{{ $bands['featured'] }}">
+        <div class="container-afra grid gap-6 xl:grid-cols-[1fr_19rem]">
             <div>
                 <div class="flex flex-wrap items-end justify-between gap-3">
                     <h2 id="featured-title" class="section-title flex items-center gap-4">
@@ -163,40 +231,6 @@
                     </x-site.whatsapp-link>
                 </div>
             </aside>
-        </section>
-
-    </div>
-
-    {{-- ============ TRUST & PRACTICAL INFO STRIP ============ --}}
-    <section aria-label="{{ __('site.info.hours') }} · {{ __('site.info.address') }}" class="{{ $bands['info'] }}">
-        <div class="container-afra">
-            <div class="grid overflow-hidden rounded-4xl bg-white shadow-card lg:grid-cols-[1fr_20rem]">
-                <ul class="grid gap-6 p-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-cream-300 lg:p-8">
-                    <li class="flex items-start gap-3 lg:flex-col lg:px-5">
-                        <x-ui-shield-check class="size-8 shrink-0 text-afra-700" />
-                        <p class="text-sm font-medium text-ink">{{ __('site.trust.selection') }}</p>
-                    </li>
-                    <li class="flex items-start gap-3 lg:flex-col lg:px-5">
-                        <x-ui-headset class="size-8 shrink-0 text-afra-700" />
-                        <p class="text-sm font-medium text-ink">{{ __('site.trust.advice') }}</p>
-                    </li>
-                    <li class="flex items-start gap-3 lg:flex-col lg:px-5">
-                        <x-ui-clock class="size-8 shrink-0 text-afra-700" />
-                        <div class="text-sm">
-                            <p class="font-semibold text-ink">{{ __('site.info.hours') }}</p>
-                            <p class="mt-1 whitespace-pre-line text-ink-soft">{{ $settings->openingHours() ?? __('site.info.pending') }}</p>
-                        </div>
-                    </li>
-                    <li class="flex items-start gap-3 lg:flex-col lg:px-5">
-                        <x-ui-map-pin class="size-8 shrink-0 text-afra-700" />
-                        <div class="text-sm">
-                            <p class="font-semibold text-ink">{{ __('site.info.address') }}</p>
-                            <p class="mt-1 text-ink-soft">{{ $settings->address() ?? __('site.info.pending') }}</p>
-                        </div>
-                    </li>
-                </ul>
-                <x-site.map-preview />
-            </div>
         </div>
     </section>
 
@@ -204,12 +238,13 @@
     <section id="ordonnance" aria-labelledby="prescription-title" class="{{ $bands['prescription'] }} scroll-mt-20">
         <div class="container-afra">
             <div class="relative grid overflow-hidden rounded-5xl bg-afra-800 text-white shadow-card-hover lg:grid-cols-[1.2fr_1fr]">
-                <x-site.leaves class="pointer-events-none absolute -end-10 -top-10 h-64 w-64 text-afra-700/60" />
+                <img src="{{ asset('images/fond-ordonnance.webp') }}" alt="" width="1493" height="632" loading="lazy" decoding="async"
+                     class="fond-fade-start pointer-events-none absolute inset-0 size-full object-cover opacity-35 mix-blend-screen lg:translate-x-[9%] lg:opacity-50 rtl:-scale-x-100 rtl:lg:-translate-x-[9%]">
                 <div class="relative p-8 sm:p-12">
                     <p class="eyebrow text-afra-200"><x-ui-file-text class="size-4" /> {{ __('site.prescription.eyebrow') }}</p>
                     <h2 id="prescription-title" class="mt-3 text-3xl font-bold sm:text-4xl">{{ __('site.prescription.title') }}</h2>
                     <p class="mt-2 text-xl text-afra-100">{{ __('site.prescription.subtitle') }}</p>
-                    <p class="mt-5 max-w-xl text-afra-100/90">{{ __('site.prescription.text') }}</p>
+                    <p class="mt-5 max-w-xl text-afra-100 lg:max-w-md">{{ __('site.prescription.text') }}</p>
                     <x-site.whatsapp-link :message="$prescriptionMessage" class="btn mt-8 bg-white px-7 py-3.5 text-base text-afra-800 shadow-lg hover:bg-afra-50">
                         <x-ui-camera class="size-5" />
                         {{ __('site.prescription.cta') }}
@@ -224,7 +259,7 @@
                             </li>
                         @endforeach
                     </ol>
-                    <p class="mt-8 flex gap-3 rounded-2xl bg-white/10 p-4 text-sm leading-relaxed text-afra-100">
+                    <p class="mt-8 flex gap-3 rounded-2xl bg-afra-900/60 p-4 text-sm leading-relaxed text-afra-100 ring-1 ring-white/10">
                         <x-ui-info class="mt-0.5 size-5 shrink-0" />
                         <span>{{ __('site.prescription.disclaimer') }}</span>
                     </p>
@@ -272,7 +307,9 @@
 
     {{-- ============ PREPARATIONS ============ --}}
     @if ($preparations->isNotEmpty())
-        <section id="preparations" aria-labelledby="preparations-title" class="{{ $bands['preparations'] }} scroll-mt-20">
+        <section id="preparations" aria-labelledby="preparations-title" class="{{ $bands['preparations'] }} isolate scroll-mt-20">
+            <img src="{{ asset('images/fond-preparations.webp') }}" alt="" width="604" height="456" loading="lazy" decoding="async"
+                 class="fond-preparations pointer-events-none absolute end-0 top-0 -z-10 hidden h-80 w-auto mix-blend-multiply lg:block rtl:-scale-x-100">
             <div class="container-afra">
                 <div class="max-w-2xl">
                     <p class="eyebrow"><x-ui-leaf class="size-4" /> {{ __('site.preparations.eyebrow') }}</p>
@@ -318,7 +355,9 @@
 
     {{-- ============ FAQ ============ --}}
     @if ($faqs->isNotEmpty())
-        <section id="faq" aria-labelledby="faq-title" class="{{ $bands['faq'] }} scroll-mt-20">
+        <section id="faq" aria-labelledby="faq-title" class="{{ $bands['faq'] }} isolate scroll-mt-20">
+            <img src="{{ asset('images/fond-faq.webp') }}" alt="" width="1344" height="756" loading="lazy" decoding="async"
+                 class="fond-fade-top pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-96 w-full object-cover object-left-bottom lg:h-full rtl:-scale-x-100">
             <div class="container-afra grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
                 <div>
                     <p class="eyebrow"><x-ui-message-circle-question class="size-4" /> {{ __('site.faq.eyebrow') }}</p>
@@ -346,14 +385,15 @@
 
     {{-- ============ ABOUT + CONTACT ============ --}}
     @php
-        $mapEmbedUrl = $settings->mapEmbedUrl($locale);
         $contactRows = [
             ['icon' => 'clock', 'title' => __('site.info.hours'), 'value' => $settings->openingHours() ?? __('site.info.pending')],
             ['icon' => 'moon', 'title' => __('site.info.garde'), 'value' => $settings->gardeInformation() ?? __('site.info.garde_help')],
             ['icon' => 'map-pin', 'title' => __('site.info.address'), 'value' => $settings->address() ?? __('site.info.pending')],
         ];
     @endphp
-    <section id="a-propos" aria-labelledby="about-title" class="{{ $bands['about'] }} scroll-mt-20">
+    <section id="a-propos" aria-labelledby="about-title" class="{{ $bands['about'] }} isolate scroll-mt-20">
+        <img src="{{ asset('images/fond-a-propos.webp') }}" alt="" width="1344" height="756" loading="lazy" decoding="async"
+             class="fond-fade-both pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-96 w-full object-cover object-left-bottom lg:h-3/4 rtl:-scale-x-100">
         <div class="container-afra">
             <div class="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
                 <div>
@@ -425,14 +465,6 @@
                     </div>
                 </section>
             </div>
-
-            {{-- The interactive map only appears once the pharmacist has set it; until then the info strip shows the placeholder. --}}
-            @if ($mapEmbedUrl)
-                <div class="mt-8 overflow-hidden rounded-4xl bg-white shadow-card">
-                    <iframe src="{{ $mapEmbedUrl }}" title="{{ __('site.info.map_title') }}"
-                            class="h-80 w-full lg:h-96" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-                </div>
-            @endif
         </div>
     </section>
 </x-layouts.site>
