@@ -7,7 +7,7 @@
            title="{{ __('site.languages.'.$availableLocale) }}"
            @if ($isCurrent) aria-current="true" @endif
            @class([
-               'rounded-full px-2.5 py-1.5 uppercase transition max-[359px]:px-1.5 sm:px-3.5',
+               'rounded-full px-3.5 py-1.5 uppercase transition',
                'bg-afra-600 text-white shadow-button' => $isCurrent,
                'text-ink hover:text-afra-700' => ! $isCurrent,
            ])>

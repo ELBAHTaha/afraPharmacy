@@ -16,7 +16,7 @@
     @keydown.escape.window="menuOpen = false"
     class="sticky top-0 z-30 border-b border-cream-300/60 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80"
 >
-    <div class="container-afra flex h-18 items-center gap-2 sm:gap-3 lg:h-22 xl:gap-5">
+    <div class="container-afra flex h-18 items-center gap-3 max-sm:gap-2 lg:h-22 lg:gap-3 xl:gap-5">
         <x-site.logo />
 
         {{-- Desktop navigation --}}
@@ -66,8 +66,8 @@
             </ul>
         </nav>
 
-        <div class="ms-auto flex items-center gap-1 sm:gap-2 lg:gap-3">
-            <x-site.language-switch class="inline-flex" />
+        <div class="ms-auto flex items-center gap-2 max-sm:gap-0.5 lg:gap-3">
+            <x-site.language-switch class="inline-flex max-sm:[&>a]:px-1.5" />
 
             <form action="{{ route('products.index') }}" method="get" role="search" class="relative hidden 2xl:block">
                 <label for="header-search" class="sr-only">{{ __('site.nav.search_label') }}</label>
@@ -79,7 +79,7 @@
                 </button>
             </form>
 
-            <a href="{{ route('products.index') }}" class="flex size-10 items-center justify-center rounded-full text-ink hover:bg-afra-50 max-[389px]:hidden 2xl:hidden" aria-label="{{ __('site.nav.search_label') }}">
+            <a href="{{ route('products.index') }}" class="flex size-10 items-center justify-center rounded-full text-ink hover:bg-afra-50 max-[359px]:hidden 2xl:hidden" aria-label="{{ __('site.nav.search_label') }}">
                 <x-ui-search class="size-5" />
             </a>
 
@@ -124,7 +124,8 @@
                 @endforeach
             </ul>
 
-            <div class="border-t border-cream-300/60 pt-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-cream-300/60 pt-5">
+                <x-site.language-switch />
                 <x-site.whatsapp-link :message="$generalMessage" class="btn-primary">
                     <x-brand-whatsapp class="size-5" />
                     {{ __('site.nav.contact_us') }}
